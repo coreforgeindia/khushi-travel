@@ -21,21 +21,15 @@ const Customer = {
     }
     const d = r.driver, a = r.assignment, hasV = !!String(d.vehicleNumber || '').trim();
     this.d = d; this.a = a; this.hasV = hasV; this.assignment = a.assignmentId;
-    $('#main').innerHTML = `<div class="ctitle"><h1>Employee Travel Registration</h1><p>Transportation arranged by Khushi Travel.</p></div>
+    $('#main').innerHTML = `<div class="ctitle"><h1>Customer Travel Registration</h1><p>Transportation arranged by Khushi Travel.</p></div>
       <div class="card" style="margin-bottom:16px"><div class="dsum"><div><span>Driver</span><b>${esc(d.fullName)}</b></div><div><span>Company</span><b>${esc(a.companyName)}</b></div><div><span>Vehicle</span><b>${hasV ? esc(d.vehicleNumber) : 'Not entered yet'}</b></div></div></div>
       <form class="card" id="rf" novalidate>
-        ${hasV ? `<div class="field"><label for="v4">Confirm the vehicle: last 4 characters of the registration number</label><input class="last4" id="v4" name="vehicleLast4" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" placeholder="••••"></div>`
-               : `<div class="field"><label for="vn">Vehicle registration number</label><input id="vn" type="text" name="vehicleNumber" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" placeholder="e.g. KA01AB1234"><span class="hint">The driver hasn’t added this yet. Our team will verify it.</span></div>`}
-        <div class="divider"></div>
+        ${hasV ? '' : `<div class="field"><label for="vn">Vehicle registration number</label><input id="vn" type="text" name="vehicleNumber" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase" placeholder="e.g. KA01AB1234"><span class="hint">The driver hasn’t added this yet. Our team will verify it.</span></div><div class="divider"></div>`}
         <div class="field"><label for="pn">Full name</label><input id="pn" type="text" name="passengerName" autocomplete="name"></div>
         <div class="field"><label for="pc">Contact number</label><input id="pc" type="tel" name="contactNumber" autocomplete="tel" inputmode="tel"></div>
-        <div class="field"><label for="ei">Employee ID <span class="opt">(optional)</span></label><input id="ei" type="text" name="employeeId" autocomplete="off"></div>
-        <div class="field"><label for="dp">Department <span class="opt">(optional)</span></label><input id="dp" type="text" name="department" autocomplete="off"></div>
-        <div class="field"><label for="tp">Travel purpose <span class="opt">(optional)</span></label><input id="tp" type="text" name="travelPurpose" autocomplete="off"></div>
-        <div class="field"><label for="nt">Additional notes <span class="opt">(optional)</span></label><textarea id="nt" name="notes"></textarea></div>
+        <div class="field"><label for="nt">Notes <span class="opt">(optional)</span></label><textarea id="nt" name="notes"></textarea></div>
         <div id="formAlert"></div><button class="btn btn-block" type="submit" style="min-height:48px;font-size:16px">Submit registration</button></form>
-      <p class="foot">Your details are shared only with Khushi Travel and your company’s transport team.</p>`;
-    const v4 = $('#v4'); if (v4) v4.oninput = () => { v4.value = v4.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+      <p class="foot">Your details are recorded by Khushi Travel for your trip.</p>`;
     $('#rf').onsubmit = e => { e.preventDefault(); this.submit(e.target); };
   },
   async submit(f) {
@@ -43,8 +37,7 @@ const Customer = {
     const rules = {
       passengerName: [Form.required('Your name'), Form.minLen(2, 'Name')], contactNumber: [Form.required('Contact number'), Form.phone]
     };
-    if (this.hasV) rules.vehicleLast4 = [Form.required('The last 4 characters'), v => v.length === 4 ? '' : 'Enter exactly 4 characters.'];
-    else rules.vehicleNumber = [Form.required('Vehicle registration number'), Form.minLen(4, 'Vehicle number')];
+    if (!this.hasV) rules.vehicleNumber = [Form.required('Vehicle registration number'), Form.minLen(4, 'Vehicle number')];
     if (!Form.validate(f, rules)) return;
     const v = Form.values(f), sig = [this.token, this.assignment, v.passengerName.toLowerCase(), v.contactNumber].join('|');
     try { const last = JSON.parse(sessionStorage.getItem('kt_last_reg') || 'null'); if (last && last.sig === sig && Date.now() - last.at < 120000) { location.replace('success.html'); return; } } catch (e) {}
