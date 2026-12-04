@@ -44,6 +44,7 @@ const Customer = {
     this.busy = true; const btn = $('button[type=submit]', f); setBusy(btn, true, 'Submitting…'); $('#formAlert').innerHTML = '';
     try {
       const payload = Object.assign({}, v, { qrToken: this.token, assignmentId: this.assignment });
+      if (this.hasV) payload.vehicleLast4 = String(this.d.vehicleNumber || '').trim().slice(-4).toUpperCase();
       if (v.vehicleNumber) payload.vehicleNumber = v.vehicleNumber.toUpperCase();
       const r = await API.post('registerPassenger', payload);
       sessionStorage.setItem('kt_last_reg', JSON.stringify({ sig, at: Date.now(), passengerId: r.passengerId, passengerName: v.passengerName, companyName: this.a.companyName, driverName: this.d.fullName, vehicleNumber: this.hasV ? this.d.vehicleNumber : (v.vehicleNumber || '').toUpperCase() }));
